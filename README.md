@@ -1,69 +1,108 @@
-## Live Link
+# ZeeCare Medical Institute - Patient Website
 
-   [Link](https://hospital-management-system-cwv.netlify.app/)
+The public, patient-facing website of the ZeeCare Hospital Management System
+(HMS). Patients can learn about the hospital, browse its departments, send a
+message to the staff, create an account, log in and book appointments with a
+doctor.
 
-# ZeeCare Medical Institute Dashboard
+**Live site:** https://hospital-management-system-cwv.netlify.app/
 
-Welcome to the **ZeeCare Medical Institute Dashboard** repository! This project is a user-friendly interface designed to enhance patient interaction and streamline healthcare services. Below you'll find details about the project, including setup instructions, features, and technologies used.
+> This source tree was rebuilt from the production build after the original
+> source was lost. Markup, class names, text and API calls follow the deployed
+> bundle; the styles in `src/App.css` are the de-minified production CSS.
 
 ## Features
 
-- **Login & Signup**: Allows patients to easily create an account or log in to access their personalized dashboard.
-- **Send Us A Message**: Enables direct communication with the institute for inquiries or concerns.
-- **Schedule Your Appointment**: Patients can book appointments seamlessly.
-- **Secure Data Management**: All messages and appointments are securely stored in the database for administrative access.
+- **Home** - hero banner, "Who We Are" biography, a responsive department
+  carousel (23 departments) and a "Send Us A Message" contact form.
+- **Appointment** - appointment form with department and doctor selection
+  (doctors are loaded from the backend and filtered by department). Booking
+  requires a logged-in patient account.
+- **About Us** - hospital overview and biography.
+- **Register / Login** - patient sign-up and sign-in. Sessions use an httpOnly
+  cookie set by the backend; logged-in users visiting `/login` or `/register`
+  are redirected home.
+- **Navbar / Footer** - responsive navigation with a hamburger menu on smaller
+  screens, opening hours and contact details.
+- Toast notifications for every action (react-toastify).
 
-## Technologies Used
+## Tech stack
 
-### Frontend
-- **React.js**: For building the user interface.
-- **React Router**: For managing navigation and routing.
-- **Vite**: For fast and optimized development.
-- **TailwindCSS**: For responsive and modern UI styling.
-- **Axios**: For making HTTP requests to the backend API.
-- **React Toastify**: For user notifications.
+- [React 18](https://react.dev/) + [Vite](https://vite.dev/)
+- [React Router](https://reactrouter.com/) (v6)
+- [Axios](https://axios-http.com/) (`withCredentials` for cookie auth)
+- [react-toastify](https://fkhadra.github.io/react-toastify/),
+  [react-icons](https://react-icons.github.io/react-icons/),
+  [react-multi-carousel](https://www.npmjs.com/package/react-multi-carousel)
+- ESLint (flat config)
 
-### Backend
-- **Node.js & Express.js**: For the backend server and API.
-- **MongoDB & Mongoose**: For database management.
-- **JWT**: For secure authentication.
-- **Cloudinary**: For image management.
-- **bcrypt**: For secure password encryption.
+## Backend API
 
-## Getting Started
+The site talks to the HMS backend (Express + MongoDB). Default base URL:
+`https://hms-backend-deployment-xv3e.onrender.com/api/v1`
 
-### Prerequisites
+| Method | Endpoint                  | Used by           |
+| ------ | ------------------------- | ----------------- |
+| POST   | `/message/send`           | Message form      |
+| GET    | `/user/doctors`           | Appointment form  |
+| POST   | `/appointment/post`       | Appointment form  |
+| POST   | `/user/patient/register`  | Register          |
+| POST   | `/user/login`             | Login             |
+| GET    | `/user/patient/me`        | Session restore   |
+| GET    | `/user/patient/logout`    | Navbar logout     |
 
-- Node.js and npm/yarn installed on your local machine.
+The base URL is configured in `src/api.js` and can be overridden with the
+`VITE_API_URL` environment variable.
 
-### Installation
+## Getting started
 
-1. **Clone the repository:**
+Requirements: Node.js 20.19+ (or 22.12+).
 
-   ```bash
-   git clone https://github.com/princeessjay/HMS_FRONTEND.git
-   
-   cd HMS_FRONTEND
+```bash
+npm install
+cp .env.example .env   # optional: point VITE_API_URL at your backend
+npm run dev            # http://localhost:5173
+```
 
-2. **Install dependencies:**
+The deployed backend only allows the Netlify origin via CORS, so API calls made
+from `localhost` are blocked by the browser. For local development run the
+backend locally (or add your dev origin to its allowed origins) and set
+`VITE_API_URL` accordingly; the backend must allow the front-end origin (e.g.
+`http://localhost:5173`) with credentials.
 
-   ```bash
-   npm install
+### Scripts
 
-3. **Start the development server:**
+| Command           | Description                       |
+| ----------------- | --------------------------------- |
+| `npm run dev`     | Start the Vite dev server         |
+| `npm run build`   | Production build into `dist/`     |
+| `npm run preview` | Serve the production build        |
+| `npm run lint`    | Run ESLint                        |
 
-   ```bash
-   npm run dev
-   
-4. **Deployment**
+## Project structure
 
-   ```bash
-   npm run build
+```
+public/              static assets (logo, hero images, departments/*, _redirects)
+src/
+  main.jsx           React root + auth context provider
+  context.js         auth context (isAuthenticated, user)
+  api.js             axios instance and API base URL
+  App.jsx            router, navbar, footer, toasts, session restore
+  App.css            site styles
+  components/        Navbar, Hero, Biography, Departments, MessageForm,
+                     AppointmentForm, Footer
+  Pages/             Home, Appointment, AboutUs, Login, Register
+```
 
-# License
-Licensed under the [MIT license](https://github.com/princeessjay/HMS_FRONTEND/blob/main/LICENSE.md).
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Deployment (Netlify)
 
-# Fun Fact
-**Lines of code**: 5052 😆😆😆😆😆
-   
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Environment variable (optional): `VITE_API_URL`
+
+`public/_redirects` rewrites all paths to `index.html` so client-side routes
+such as `/appointment` work on refresh.
+
+## License
+
+[MIT](LICENSE.md)
